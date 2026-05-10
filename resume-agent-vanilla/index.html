@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume AI - 3D Professional Builder & Review</title>
+    <meta name="description" content="Build your professional resume and get AI agent feedback.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Professional Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📄</text></svg>">
+    <!-- Premium Fonts (Including 900 weight for heavy Name headers) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/vanilla-tilt/1.8.1/vanilla-tilt.min.js"></script>
+    <!-- Include PDF.js for real PDF parsing -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.16.105/pdf.min.js"></script>
+    <link rel="stylesheet" href="styles.css?v=8">
+</head>
+<body>
+    <!-- Canva Magic AI Modal -->
+    <div id="magic-ai-modal" class="hidden no-print" style="position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(0,0,0,0.6); backdrop-filter:blur(5px); z-index:9999; display:flex; align-items:center; justify-content:center;">
+        <div style="background:#1e293b; border:1px solid #8b5cf6; border-radius:16px; width:450px; padding:24px; box-shadow:0 20px 50px rgba(0,0,0,0.5);">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                <h3 style="font-family:'Outfit'; font-size:20px; background:linear-gradient(135deg, #8b5cf6, #d946ef); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"><i class="ph-fill ph-sparkle"></i> Magic Studio</h3>
+                <button id="close-magic-modal" style="background:transparent; border:none; color:#94a3b8; cursor:pointer; font-size:20px;"><i class="ph ph-x"></i></button>
+            </div>
+            <div style="display:flex; gap:10px; margin-bottom:20px;">
+                <button id="magic-mode-new" class="btn-primary" style="flex:1; padding:8px; font-size:12px; justify-content:center;">Generate New</button>
+                <button id="magic-mode-add" class="btn-secondary" style="flex:1; padding:8px; font-size:12px; justify-content:center;">Expand / Add-on</button>
+            </div>
+            <textarea id="magic-prompt-input" rows="3" placeholder="Tell AI what to do... (e.g. 'Add that I am an expert in Python')" style="width:100%; background:rgba(0,0,0,0.2); border:1px solid #334155; border-radius:8px; padding:12px; color:#fff; font-family:'Inter'; margin-bottom:15px;"></textarea>
+            <button id="execute-magic-btn" style="width:100%; background:linear-gradient(135deg, #8b5cf6, #d946ef); color:white; border:none; padding:12px; border-radius:8px; font-weight:bold; cursor:pointer; transition:transform 0.2s;"><i class="ph-fill ph-magic-wand"></i> Apply Magic</button>
+        </div>
+    </div>
+
+    <!-- Animated Background -->
+    <div class="bg-animated no-print">
+        <div class="glow glow-1"></div>
+        <div class="glow glow-2"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="no-print"></div>
+
+    <!-- Landing Page -->
+    <div id="landing-view" class="view-section active no-print">
+        <header class="landing-header">
+            <div class="logo">
+                <i class="ph-fill ph-magic-wand"></i>
+                <span>Resume AI</span>
+            </div>
+            <nav class="landing-nav">
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How it Works</a>
+                <button class="btn-primary" id="start-app-btn" data-tilt data-tilt-scale="1.1">Get Started</button>
+            </nav>
+        </header>
+
+        <main class="hero-section">
+            <div class="hero-content" data-tilt data-tilt-max="5" data-tilt-speed="400" data-tilt-glare data-tilt-max-glare="0.1">
+                <div class="badge-new">
+                    <span class="badge-pulse"></span>
+                    Powered by Real Parsing & Rules Engine
+                </div>
+                <h1 class="hero-title">Craft the Perfect Resume with <span class="text-gradient">AI Precision</span></h1>
+                <p class="hero-subtitle">Stop guessing what recruiters want. Build a stunning resume or upload your existing one, and let our agents parse, review, score, and perfect it for you.</p>
+                <div class="hero-actions">
+                    <button class="btn-primary btn-large glow-btn" id="build-resume-btn" data-tilt data-tilt-scale="1.05">
+                        <i class="ph ph-wrench"></i> Build Resume
+                    </button>
+                    <button class="btn-secondary btn-large" id="upload-pdf-btn" data-tilt data-tilt-scale="1.05">
+                        <i class="ph ph-upload-simple"></i> Upload PDF for Review
+                    </button>
+                </div>
+            </div>
+            
+            <div class="features-grid" id="features">
+                <div class="feature-card" data-tilt data-tilt-glare data-tilt-max-glare="0.2">
+                    <div class="feature-icon"><i class="ph ph-magic-wand"></i></div>
+                    <h3>Real Parsing</h3>
+                    <p>We parse your PDF locally using Mozilla's PDF.js to extract text and pre-fill the builder accurately.</p>
+                </div>
+                <div class="feature-card" data-tilt data-tilt-glare data-tilt-max-glare="0.2">
+                    <div class="feature-icon"><i class="ph ph-robot"></i></div>
+                    <h3>Rules-Based Analysis</h3>
+                    <p>The review engine dynamically scans your actual text for numbers, action verbs, and optimal lengths.</p>
+                </div>
+                <div class="feature-card" data-tilt data-tilt-glare data-tilt-max-glare="0.2">
+                    <div class="feature-icon"><i class="ph ph-printer"></i></div>
+                    <h3>Perfect Export</h3>
+                    <p>When you click Export, we use optimized CSS media queries so only the flawless resume prints.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Application Dashboard -->
+    <div id="app-view" class="view-section hidden no-print">
+        <div class="app-container">
+            <!-- Sidebar Navigation -->
+            <nav class="sidebar">
+                <div class="logo cursor-pointer" id="back-home-btn" data-tilt data-tilt-scale="1.05">
+                    <i class="ph-fill ph-magic-wand"></i>
+                    <span>Resume AI</span>
+                </div>
+                <ul class="nav-links">
+                    <li class="active" data-tab="builder" id="nav-builder">
+                        <i class="ph ph-wrench"></i> Builder
+                    </li>
+                    <li data-tab="templates" id="nav-templates">
+                        <i class="ph ph-palette"></i> Templates
+                    </li>
+                    <li data-tab="preview" id="nav-preview" style="display:none;">
+                        <i class="ph ph-file-text"></i> Live Preview
+                    </li>
+                    <li data-tab="upload" id="nav-upload">
+                        <i class="ph ph-upload-simple"></i> Upload PDF
+                    </li>
+                    <li data-tab="agent-review" id="nav-review" style="display:none;">
+                        <i class="ph ph-robot"></i> AI Review <span class="badge">New</span>
+                    </li>
+                </ul>
+            </nav>
+
+            <!-- Main Content Area -->
+            <main class="content-area">
+                <header class="top-header">
+                    <h1 id="top-header-title">Resume Builder</h1>
+                    <div class="actions">
+                        <button class="btn-secondary" id="export-btn" data-tilt data-tilt-scale="1.05">
+                            <i class="ph ph-printer"></i> Print / Export PDF
+                        </button>
+                        <button class="btn-primary glow-btn" id="trigger-review-btn" data-tilt data-tilt-scale="1.05">
+                            <i class="ph ph-sparkle"></i> Review Resume
+                        </button>
+                    </div>
+                </header>
+
+                <!-- Builder Tab -->
+                <div class="tab-content" id="builder-tab">
+                    <div class="form-container">
+                        <div class="info-alert glass-panel" style="margin-bottom: 20px; border-left: 4px solid var(--accent-primary);">
+                            <i class="ph-fill ph-info"></i> All changes made here automatically update the Live Preview tab.
+                        </div>
+                        <section class="form-section glass-panel" data-tilt data-tilt-max="1" data-tilt-glare data-tilt-max-glare="0.05">
+                            <h2>Personal Information</h2>
+                            <div class="form-grid">
+                                <div class="form-group full-width">
+                                    <label>Full Name</label>
+                                    <input type="text" id="fullName" placeholder="e.g. John Doe">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Professional Title</label>
+                                    <input type="text" id="jobTitle" placeholder="e.g. Data Scientist">
+                                </div>
+                                <div class="form-group">
+                                    <label>Email</label>
+                                    <input type="email" id="email" placeholder="e.g. john@example.com">
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone</label>
+                                    <input type="tel" id="phone" placeholder="e.g. +1 234 567 8900">
+                                </div>
+                                <div class="form-group full-width">
+                                    <label>Location / Portfolio Links</label>
+                                    <input type="text" id="location" placeholder="e.g. New York, NY | linkedin.com/in/johndoe">
+                                </div>
+                            </div>
+                            <div class="form-group full-width">
+                                <label style="display:flex; justify-content:space-between; align-items:center;">
+                                    Professional Summary
+                                    <button type="button" id="ai-summary-btn" style="background:linear-gradient(135deg, #8b5cf6, #d946ef, #f43f5e); color:white; border:none; border-radius:8px; padding:6px 14px; font-size:12px; font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:6px; box-shadow:0 4px 15px rgba(217,70,239,0.4); transition:all 0.3s; transform:scale(1);"><i class="ph-fill ph-sparkle"></i> Canva-Style AI Generate</button>
+                                </label>
+                                <textarea id="summary" rows="4" placeholder="Brief overview of your career, achievements, and goals..."></textarea>
+                            </div>
+                        </section>
+
+                        <section class="form-section glass-panel" data-tilt data-tilt-max="1" data-tilt-glare data-tilt-max-glare="0.05">
+                            <h2>Work Experience</h2>
+                            <div id="experience-list"></div>
+                            <button class="btn-outline" id="add-exp-btn">
+                                <i class="ph ph-plus"></i> Add Experience
+                            </button>
+                        </section>
+
+                        <section class="form-section glass-panel" data-tilt data-tilt-max="1" data-tilt-glare data-tilt-max-glare="0.05">
+                            <h2>Education</h2>
+                            <div id="education-list"></div>
+                            <button class="btn-outline" id="add-edu-btn">
+                                <i class="ph ph-plus"></i> Add Education
+                            </button>
+                        </section>
+
+                        <section class="form-section glass-panel" data-tilt data-tilt-max="1" data-tilt-glare data-tilt-max-glare="0.05">
+                            <h2>Projects</h2>
+                            <div id="projects-list"></div>
+                            <button class="btn-outline" id="add-project-btn">
+                                <i class="ph ph-plus"></i> Add Project
+                            </button>
+                        </section>
+
+                        <section class="form-section glass-panel" data-tilt data-tilt-max="1" data-tilt-glare data-tilt-max-glare="0.05">
+                            <h2>Certifications / Awards</h2>
+                            <div id="certs-list"></div>
+                            <button class="btn-outline" id="add-cert-btn">
+                                <i class="ph ph-plus"></i> Add Certification
+                            </button>
+                        </section>
+
+                        <section class="form-section glass-panel" data-tilt data-tilt-max="1" data-tilt-glare data-tilt-max-glare="0.05">
+                            <h2>Skills & Additional Details</h2>
+                            <div class="form-group full-width">
+                                <label>Technical / Personal Skills (comma separated)</label>
+                                <textarea id="skills" rows="3" placeholder="e.g. Python, React, Project Management, SEO..."></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Field of Interest</label>
+                                <textarea id="interests" rows="2" placeholder="e.g. Artificial Intelligence, Web Development, Cloud Computing"></textarea>
+                            </div>
+                            <div class="form-group full-width">
+                                <label>Hobbies</label>
+                                <textarea id="hobbies" rows="2" placeholder="e.g. Reading, Traveling, Open Source Contributing"></textarea>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- Templates Tab -->
+                <div id="templates-tab" class="tab-content hidden">
+                    <div class="form-container glass-panel" style="padding:40px;">
+                        <h2 style="margin-bottom:20px; font-family:'Outfit';">Choose Your Design</h2>
+                        <p style="color:var(--text-secondary); margin-bottom:30px;">Select a premium template. Your data will instantly adapt to the new design without any data loss.</p>
+                        
+                        <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:15px; max-height: 60vh; overflow-y: auto; padding-right: 10px;">
+                            <!-- Theme 1 -->
+                            <div class="template-card active" data-theme="theme-default" style="border:2px solid var(--accent-primary); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#fff; border-radius:8px; margin-bottom:10px; border:1px solid #334155;"></div>
+                                <h3 style="font-size:14px;">Minimal Classic</h3>
+                            </div>
+                            <!-- Theme 2 -->
+                            <div class="template-card" data-theme="theme-executive" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#1e293b; border-radius:8px; margin-bottom:10px; border-bottom:4px solid #d97706;"></div>
+                                <h3 style="font-size:14px;">Executive Dark</h3>
+                            </div>
+                            <!-- Theme 3 -->
+                            <div class="template-card" data-theme="theme-creative" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:linear-gradient(135deg, #f43f5e, #8b5cf6); border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Creative Split</h3>
+                            </div>
+                            <!-- Theme 4 -->
+                            <div class="template-card" data-theme="theme-harvard" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#fff; border-radius:8px; margin-bottom:10px; border:1px solid #000; border-top:3px double #000;"></div>
+                                <h3 style="font-size:14px;">Harvard Academic</h3>
+                            </div>
+                            <!-- Theme 5 -->
+                            <div class="template-card" data-theme="theme-tech" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#0d1117; border-radius:8px; margin-bottom:10px; border:1px solid #30363d;"></div>
+                                <h3 style="font-size:14px;">Tech Hacker</h3>
+                            </div>
+                            <!-- Theme 6 -->
+                            <div class="template-card" data-theme="theme-modern" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#f0fdf4; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Modern Clean</h3>
+                            </div>
+                            <!-- Theme 7 -->
+                            <div class="template-card" data-theme="theme-startup" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#000; border-left:10px solid #eab308; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Startup Bold</h3>
+                            </div>
+                            <!-- Theme 8 -->
+                            <div class="template-card" data-theme="theme-elegant" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#fff; border-radius:8px; margin-bottom:10px; border-bottom:2px solid #fda4af;"></div>
+                                <h3 style="font-size:14px;">Elegant Rose</h3>
+                            </div>
+                            <!-- Theme 9 -->
+                            <div class="template-card" data-theme="theme-block" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#1e3a8a; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Color Block Navy</h3>
+                            </div>
+                            <!-- Theme 10 -->
+                            <div class="template-card" data-theme="theme-mint" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#fff; border-bottom:4px solid #2dd4bf; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Fresh Mint</h3>
+                            </div>
+                            <!-- Theme 11 -->
+                            <div class="template-card" data-theme="theme-monochrome" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#fff; border:4px solid #111; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Monochrome Elite</h3>
+                            </div>
+                            <!-- Theme 12 -->
+                            <div class="template-card" data-theme="theme-sunset" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:linear-gradient(to right, #ea580c, #db2777); border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Sunset Gradient</h3>
+                            </div>
+                            <!-- Theme 13 -->
+                            <div class="template-card" data-theme="theme-corporate" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Corporate Blue</h3>
+                            </div>
+                            <!-- Theme 14 -->
+                            <div class="template-card" data-theme="theme-retro" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#fefce8; border:2px dashed #ca8a04; border-radius:8px; margin-bottom:10px;"></div>
+                                <h3 style="font-size:14px;">Retro Vintage</h3>
+                            </div>
+                            <!-- Theme 15 -->
+                            <div class="template-card" data-theme="theme-neon" style="border:2px solid var(--border-color); border-radius:12px; padding:15px; cursor:pointer; background:rgba(255,255,255,0.05); text-align:center;">
+                                <div style="width:100%; height:100px; background:#020617; border-bottom:2px solid #06b6d4; border-radius:8px; margin-bottom:10px; box-shadow:0 0 10px rgba(6,182,212,0.5);"></div>
+                                <h3 style="font-size:14px;">Cyber Neon</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Preview Tab -->
+                <div class="tab-content hidden" id="preview-tab">
+                    <div class="resume-preview-container perspective-container">
+                        <div class="resume-document 3d-paper" id="resume-document-wrapper" data-tilt data-tilt-max="2" data-tilt-glare data-tilt-max-glare="0.1">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Upload PDF Tab -->
+                <div class="tab-content hidden" id="upload-tab">
+                    <div class="upload-container">
+                        <div class="upload-box glass-panel" id="pdf-upload-box" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.2">
+                            <i class="ph ph-file-pdf"></i>
+                            <h3>Upload & Parse your Resume PDF</h3>
+                            <p>We will extract your text to pre-fill the builder and run an analysis.</p>
+                            <input type="file" id="pdf-input" accept="application/pdf" class="hidden-input">
+                            <button class="btn-primary" onclick="document.getElementById('pdf-input').click()" data-tilt data-tilt-scale="1.05">
+                                Select PDF
+                            </button>
+                        </div>
+                        <div id="upload-success" class="hidden">
+                            <div class="success-alert glass-panel" data-tilt data-tilt-scale="1.02">
+                                <i class="ph-fill ph-check-circle"></i>
+                                <div class="suggestion-content" style="width: 100%;">
+                                    <h4>PDF Processed Successfully</h4>
+                                    <p id="uploaded-filename" style="font-weight: 600; color: #60A5FA; margin-bottom: 4px;">resume.pdf</p>
+                                    <p style="font-size: 13px; margin-bottom: 15px;">Your data was intelligently sorted into the Builder.</p>
+                                    <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
+                                        <button class="btn-primary" id="view-parsed-builder-btn">
+                                            <i class="ph ph-wrench"></i> Open Builder
+                                        </button>
+                                        <button class="btn-outline" style="margin-top: 0; padding: 10px 15px; width: auto;" onclick="location.reload()">
+                                            <i class="ph ph-arrow-counter-clockwise"></i> Reset / Upload Another
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 16px; margin-top: 24px;">
+                                <button class="btn-primary glow-btn" id="analyze-pdf-btn" style="flex: 1; justify-content: center;" data-tilt data-tilt-scale="1.02">
+                                    <i class="ph ph-robot"></i> Analyze Extracted Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Review Tab -->
+                <div class="tab-content hidden" id="agent-review-tab">
+                    <div class="review-dashboard">
+                        <div class="score-card glass-panel" data-tilt data-tilt-max="5" data-tilt-glare data-tilt-max-glare="0.1">
+                            <div class="score-circle">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path class="circle" id="score-circle-path" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <text x="18" y="20.35" class="percentage" id="score-text">0</text>
+                                </svg>
+                            </div>
+                            <div class="score-details">
+                                <h3>Real ATS Score</h3>
+                                <p>Calculated live based on your action verbs, metrics, and length.</p>
+                            </div>
+                        </div>
+
+                        <div class="suggestions-container">
+                            <div class="review-header">
+                                <h3>Dynamic Feedback</h3>
+                                <span class="status-badge"><span class="dot pulse"></span> Scan Complete</span>
+                            </div>
+                            <div id="ai-suggestions-list" class="suggestions-list">
+                                <!-- Populated dynamically by JS -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+    
+    <!-- Printable Document Holder (Visible ONLY on print) -->
+    <div id="print-container" class="print-only"></div>
+
+    <script src="app.js?v=8"></script>
+</body>
+</html>
